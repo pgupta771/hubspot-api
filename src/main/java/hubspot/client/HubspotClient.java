@@ -5,13 +5,11 @@ import com.google.api.client.http.json.JsonHttpContent;
 import com.google.api.client.json.JsonFactory;
 import com.google.api.client.json.JsonObjectParser;
 import com.google.api.client.json.gson.GsonFactory;
+import com.google.gson.Gson;
 import hubspot.config.HubspotConfig;
 import hubspot.model.ContactRequest;
-import hubspot.properties.ContactProperties;
+import hubspot.properties.CreateContactProperties;
 
-import java.io.IOException;
-import java.util.Map;
-import java.util.Objects;
 import java.util.logging.Logger;
 
 
@@ -25,7 +23,7 @@ public class HubspotClient {
      //httprequestfacory creates http requests , we create at a time and reuse
      private  final HttpRequestFactory requestFactory;
 
-     public HubspotClient(){
+      public HubspotClient(){
        this.requestFactory = createRequestFactory();
      }
     private HttpRequestFactory createRequestFactory() {
@@ -43,8 +41,7 @@ public class HubspotClient {
                     .setAuthorization("Bearer " + HubspotConfig.ACCESS_TOKEN);
 
             //  content type
-            request.getHeaders()
-                    .setContentType("application/json");
+
         });
     }
 
@@ -74,17 +71,28 @@ public class HubspotClient {
 
     public String createContact(String email, String first, String last) throws Exception{
 
-     ContactProperties props = new ContactProperties(email,first,last);
+     CreateContactProperties props = new CreateContactProperties(email,first,last);
         //wrapped properties inside request Pojo
         ContactRequest body = new ContactRequest(props);
+        logger.info("BODY ->"+new Gson().toJson(body));
+
 
         // endpoint url
         GenericUrl url = new GenericUrl(HubspotConfig.BASE_URL + HubspotConfig.CONTACTS_PATH);
         logger.info("Calling POST create contact->" + url);
 
         //converted pojo -> json automatically using Gson faactory
+
+        //converted pojo to json string using gson
+        String jsonBodyString = new Gson().toJson(body);
+
+        //logged it so I know what is exaclty being sent
+        logger.info("BODY ->"+jsonBodyString);
+
         //jsonhttpcontent ensures correct content-type
-        JsonHttpContent content = new JsonHttpContent(GsonFactory.getDefaultInstance(), body);
+
+        //used bytearraycontent instead of jsonhttpcontent
+        HttpContent content = com.google.api.client.http.ByteArrayContent.fromString("application/json",jsonBodyString);
 
         // built POST request
         HttpRequest request = requestFactory.buildPostRequest(url,content);
@@ -93,10 +101,9 @@ public class HubspotClient {
         HttpResponse response = request.execute();
 
         //parsing api response body to string
-        String responseBody = response.parseAsString();
 
 
         logger.info("POST status->" + response.getStatusCode());
-        return responseBody;
+        return response.parseAsString();
     }
 }

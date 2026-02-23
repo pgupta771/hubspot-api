@@ -14,7 +14,7 @@ public class HubspotService {
     }
 
     public String createContact() throws Exception{
-      String email = "test"+System.currentTimeMillis() + "@gmail.com";
+      String email = "test"+System.currentTimeMillis() +"@gmail.com";
       String first = "priyanshu";
       String last = "porwal";
 

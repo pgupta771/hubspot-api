@@ -1,14 +1,17 @@
 package hubspot.model;
-import hubspot.properties.ContactProperties;
-
-import java.util.Map;
+import com.google.api.client.util.Key;
+import hubspot.properties.CreateContactProperties;
 
 
 public class ContactRequest {
 
-public ContactProperties properties;
+@Key("properties")
+public CreateContactProperties properties;
 
-    public ContactRequest(ContactProperties properties){
+    public ContactRequest(){}
+
+    public ContactRequest(CreateContactProperties properties){
+
         this.properties = properties;
     }
 }
